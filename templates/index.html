@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="login-screen" class="screen" role="main" aria-label="Login">
+    <div class="login-card">
+      <h1 class="app-title">Task Manager</h1>
+      <p class="app-subtitle">Sign in to manage your tasks</p>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" autocomplete="username" required aria-required="true" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" autocomplete="current-password" required aria-required="true" />
+        </div>
+        <p id="login-error" class="error-msg" role="alert" aria-live="assertive" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Screen -->
+  <div id="app-screen" class="screen" hidden role="main" aria-label="Task Dashboard">
+    <header class="app-header">
+      <h1 class="app-title">Task Manager</h1>
+      <div class="header-actions">
+        <span id="username-display" class="username-badge" aria-label="Logged in user"></span>
+        <button id="export-btn" class="btn btn-secondary" aria-label="Export tasks as CSV">Export CSV</button>
+        <button id="logout-btn" class="btn btn-ghost" aria-label="Logout">Logout</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- Sidebar filters -->
+      <aside class="sidebar" aria-label="Filters">
+        <h2 class="sidebar-heading">Filters</h2>
+
+        <div class="filter-group">
+          <h3 class="filter-label">Status</h3>
+          <ul class="filter-list" role="list">
+            <li><button class="filter-btn active" data-filter="status" data-value="">All</button></li>
+            <li><button class="filter-btn" data-filter="status" data-value="todo">To Do</button></li>
+            <li><button class="filter-btn" data-filter="status" data-value="in_progress">In Progress</button></li>
+            <li><button class="filter-btn" data-filter="status" data-value="done">Done</button></li>
+          </ul>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="filter-label">Priority</h3>
+          <ul class="filter-list" role="list">
+            <li><button class="filter-btn" data-filter="priority" data-value="">All</button></li>
+            <li><button class="filter-btn" data-filter="priority" data-value="high">
+              <span class="priority-dot priority-high" aria-hidden="true"></span>High
+            </button></li>
+            <li><button class="filter-btn" data-filter="priority" data-value="medium">
+              <span class="priority-dot priority-medium" aria-hidden="true"></span>Medium
+            </button></li>
+            <li><button class="filter-btn" data-filter="priority" data-value="low">
+              <span class="priority-dot priority-low" aria-hidden="true"></span>Low
+            </button></li>
+          </ul>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="filter-label">Category</h3>
+          <ul id="category-filter-list" class="filter-list" role="list">
+            <li><button class="filter-btn" data-filter="category" data-value="">All</button></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main-content">
+        <div class="content-header">
+          <h2 id="task-list-heading" class="section-title">All Tasks</h2>
+          <button id="new-task-btn" class="btn btn-primary" aria-haspopup="dialog">+ New Task</button>
+        </div>
+
+        <div id="task-list" role="list" aria-label="Tasks" aria-busy="false">
+          <p class="empty-state" id="empty-msg" hidden>No tasks found. Create your first task!</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div id="task-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">New Task</h2>
+        <button id="modal-close" class="btn-icon" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="task-form" novalidate>
+        <input type="hidden" id="task-id" />
+
+        <div class="field">
+          <label for="task-title">Title <span class="required" aria-hidden="true">*</span></label>
+          <input id="task-title" type="text" required aria-required="true" placeholder="Task title" />
+        </div>
+
+        <div class="field">
+          <label for="task-description">Description</label>
+          <textarea id="task-description" rows="3" placeholder="Optional description"></textarea>
+        </div>
+
+        <div class="fields-row">
+          <div class="field">
+            <label for="task-category">Category</label>
+            <input id="task-category" type="text" value="general" placeholder="e.g. work, personal" />
+          </div>
+
+          <div class="field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fields-row">
+          <div class="field">
+            <label for="task-status">Status</label>
+            <select id="task-status">
+              <option value="todo" selected>To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="task-due">Due Date</label>
+            <input id="task-due" type="date" />
+          </div>
+        </div>
+
+        <p id="form-error" class="error-msg" role="alert" aria-live="assertive" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" id="modal-cancel" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="form-submit-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-card-sm">
+      <h2 id="confirm-title" class="modal-title">Delete Task</h2>
+      <p id="confirm-msg">Are you sure you want to delete this task?</p>
+      <div class="modal-footer">
+        <button id="confirm-cancel" class="btn btn-ghost">Cancel</button>
+        <button id="confirm-ok" class="btn btn-warning">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
